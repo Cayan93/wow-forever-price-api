@@ -31,6 +31,7 @@ Free for hobby and commercial projects, on one condition:
 |---|---|
 | `GET /api/forever/v1/houses?region=eu` | every realm type with the house id of its Alliance, Horde and Blackwater auction house |
 | `GET /api/forever/v1/items?region=eu&set=B&faction=alliance` | every price of one auction house (about 30,000 rows) |
+| `GET /api/forever/v1/search?q=thorium+poleaxe` | an item's id by its name (exact name first) |
 | `GET /api/forever/v1/item/{id}?region=eu` | one item in every auction house of the region |
 | `GET /api/forever/v1/history/{id}?region=eu&house=111&period=7d` | hourly or daily history of one item in one house |
 | `GET /api/forever/v1/history?region=eu&house=111` | daily history of every item of one house in one call |
@@ -38,15 +39,27 @@ Free for hobby and commercial projects, on one condition:
 
 Base URL `https://umbralmarket.com`. Prices are copper per unit (10000 copper = 1 gold).
 
+### Item ids
+
+The API uses Blizzard's WoW: Forever item ids, the same numbers the game and Wowhead's Forever database use. Items
+that are new in Forever have ids above 200,000 (Thorium Poleaxe is `250615`), so an id from a Classic Era list,
+another game version or a private-server database often does not exist here and answers 404. Look the id up by name:
+
+```sh
+curl "https://umbralmarket.com/api/forever/v1/search?q=thorium+poleaxe"
+# {"q":"thorium poleaxe","items":[{"id":250615,"name":"Thorium Poleaxe","q":3,"url":"https://umbralmarket.com/forever/item/250615"}], ...}
+```
+
 ## Examples
 
-- [`examples/price.mjs`](examples/price.mjs): one item in every house (Node 18+ or a browser)
+- [`examples/price.mjs`](examples/price.mjs): one item in every house, by id or by name (Node 18+ or a browser)
 - [`examples/price.py`](examples/price.py): the same in Python, standard library only
 - [`examples/house_history.mjs`](examples/house_history.mjs): biggest price risers of one house over 7 days, one call
 
 ```sh
 node examples/price.mjs 12360 eu
-python examples/price.py 13468 us
+node examples/price.mjs "thorium poleaxe" us
+python examples/price.py "black lotus" us
 node examples/house_history.mjs eu 111
 ```
 
@@ -58,6 +71,11 @@ node examples/house_history.mjs eu 111
 
 In a sheet set to a decimal-comma language (German, French …) Sheets separates the arguments with semicolons:
 `=IMPORTDATA("…"; ","; "en_US")`. Keep `"en_US"`: without it those sheets read the decimal points wrong.
+
+## Discord bot
+
+The same prices as slash commands: `/price <item>`, `/movers`, `/item`. Commands only, no permissions:
+https://umbralmarket.com/forever/discord
 
 ## Built something?
 

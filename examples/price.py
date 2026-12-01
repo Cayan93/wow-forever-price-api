@@ -1,15 +1,28 @@
 """Lowest buyout of one item in every WoW: Forever auction house of a region. Python 3, standard library only.
-Usage: python price.py 12360 eu"""
+Usage: python price.py 12360 eu   or   python price.py "thorium poleaxe" us"""
 import json
 import sys
+import urllib.parse
 import urllib.request
 
-item_id = sys.argv[1] if len(sys.argv) > 1 else "12360"
+API = "https://umbralmarket.com/api/forever/v1"
+HEADERS = {"User-Agent": "my-forever-tool/1.0"}  # name your tool
+
+
+def get(path):
+    with urllib.request.urlopen(urllib.request.Request(API + path, headers=HEADERS), timeout=30) as r:
+        return json.load(r)
+
+
+item = sys.argv[1] if len(sys.argv) > 1 else "12360"
 region = sys.argv[2] if len(sys.argv) > 2 else "eu"
-req = urllib.request.Request(f"https://umbralmarket.com/api/forever/v1/item/{item_id}?region={region}",
-                             headers={"User-Agent": "my-forever-tool/1.0"})  # name your tool
-with urllib.request.urlopen(req, timeout=30) as r:
-    data = json.load(r)
+if not item.isdigit():
+    # a name instead of an id: look the id up (the exact name comes first)
+    found = get(f"/search?q={urllib.parse.quote(item)}&limit=1")["items"]
+    if not found:
+        sys.exit(f'no item named "{item}"')
+    item = found[0]["id"]
+data = get(f"/item/{item}?region={region}")
 
 print(f"{data['item']['name']} ({data['url']})")
 for p in data["prices"]:
