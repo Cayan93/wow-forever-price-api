@@ -82,6 +82,26 @@ node examples/crafting_profit.mjs alchemy eu B alliance
 In a sheet set to a decimal-comma language (German, French …) Sheets separates the arguments with semicolons:
 `=IMPORTDATA("…"; ","; "en_US")`. Keep `"en_US"`: without it those sheets read the decimal points wrong.
 
+## For addon authors: bundled fallback prices
+
+An addon cannot ask the web in game. For players without a scan (a fresh alt, a new install) bundle our table at build
+time and read it as the last price source:
+
+```
+https://umbralmarket.com/forever/data/fallback/eu-pve.lua
+```
+
+One file per region (`eu`, `us`) and realm type (`pve`, `pvp`, `rp`, `rppvp`), also as `.json`. It holds the market
+value in copper of every profession reagent and crafted item in the Alliance, Horde and Blackwater auction house,
+about 55 kB, rebuilt from the hourly scan:
+
+```lua
+local t = UmbralMarketFallback and UmbralMarketFallback["eu-pve"]
+local copper = t and t.alliance[12360]   -- Arcanite Bar; also t.horde, t.blackwater, t.ts (time of the scan)
+```
+
+Show "Data by Umbral Market" (or "estimates by Umbral Market") next to those numbers.
+
 ## Discord bot
 
 The same prices as slash commands: `/price <item>`, `/movers`, `/item`. Commands only, no permissions:
