@@ -46,7 +46,11 @@ The API uses Blizzard's WoW: Forever item ids, the same numbers the game and Wow
 that are new in Forever have ids above 200,000 (Thorium Poleaxe is `250615`), so an id from a Classic Era list,
 another game version or a private-server database often does not exist here and answers 404. A recipe id from
 Blizzard's profession API is not an item id either: recipe `54827` makes item `250615`, and `/recipes` carries both
-(`recipe` and `product`). Look an item id up by name:
+(`recipe` and `product`).
+
+Blizzard's own Forever item endpoint (`/data/wow/item/{id}`) answers 404 for many items that are traded: 42 of 90
+listed items in a sample on 2026-12-01, for example Frostreaver Crown (`13127`), and its item search does not find
+them either. `/items` and `/search` name every listed item. Look an item id up by name:
 
 ```sh
 curl "https://umbralmarket.com/api/forever/v1/search?q=thorium+poleaxe"
