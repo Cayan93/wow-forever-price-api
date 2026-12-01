@@ -1,0 +1,71 @@
+# WoW: Forever auction house price API: examples
+
+Free JSON prices for every WoW: Forever auction house in EU and US (Alliance, Horde and Blackwater on every realm
+type), read from Blizzard about once an hour. No key, no account, CORS open for GET.
+
+- Documentation: https://umbralmarket.com/forever/developers
+- Plain-text reference (for you or your AI assistant): https://umbralmarket.com/forever/developers.txt
+- OpenAPI 3.1: https://umbralmarket.com/forever/openapi.json
+
+## Terms
+
+Free for hobby and commercial projects, on one condition:
+
+1. **Wherever the prices are shown, show a visible link "Data by Umbral Market" to https://umbralmarket.com/forever**
+
+   ```html
+   <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>
+   ```
+
+   In an addon: in its description and options panel. Every JSON answer carries this rule as `attribution`.
+2. Link item names to the item's page, `https://umbralmarket.com/forever/item/{id}` (answers carry it as `url`, lists
+   as the pattern `item_url`).
+3. Be gentle: one request per house per hour is enough. For many items, ask for a whole house (`/items`, `/history`)
+   instead of one request per item. Limit: 200 requests per minute per IP and endpoint.
+4. Send a User-Agent that names your tool.
+5. Do not sell the data or re-publish it as your own price feed or API.
+
+## Endpoints
+
+| Call | What you get |
+|---|---|
+| `GET /api/forever/v1/houses?region=eu` | every realm type with the house id of its Alliance, Horde and Blackwater auction house |
+| `GET /api/forever/v1/items?region=eu&set=B&faction=alliance` | every price of one auction house (about 30,000 rows) |
+| `GET /api/forever/v1/item/{id}?region=eu` | one item in every auction house of the region |
+| `GET /api/forever/v1/history/{id}?region=eu&house=111&period=7d` | hourly or daily history of one item in one house |
+| `GET /api/forever/v1/history?region=eu&house=111` | daily history of every item of one house in one call |
+| `GET /forever/data/prices.csv?ids=12360,13468&region=eu` | CSV for Google Sheets and Excel |
+
+Base URL `https://umbralmarket.com`. Prices are copper per unit (10000 copper = 1 gold).
+
+## Examples
+
+- [`examples/price.mjs`](examples/price.mjs): one item in every house (Node 18+ or a browser)
+- [`examples/price.py`](examples/price.py): the same in Python, standard library only
+- [`examples/house_history.mjs`](examples/house_history.mjs): biggest price risers of one house over 7 days, one call
+
+```sh
+node examples/price.mjs 12360 eu
+python examples/price.py 13468 us
+node examples/house_history.mjs eu 111
+```
+
+### Google Sheets
+
+```
+=IMPORTDATA("https://umbralmarket.com/forever/data/prices.csv?ids=12360,13468&region=eu", ",", "en_US")
+```
+
+In a sheet set to a decimal-comma language (German, French …) Sheets separates the arguments with semicolons:
+`=IMPORTDATA("…"; ","; "en_US")`. Keep `"en_US"`: without it those sheets read the decimal points wrong.
+
+## Built something?
+
+Tell us on [Discord](https://discord.gg/HXfrnmayyC) or at https://umbralmarket.com/feedback and we list it on the
+developer page with a link to it.
+
+## License
+
+The example code is MIT licensed (see `LICENSE`). The price data is free to use under the terms above.
+
+Data by [Umbral Market](https://umbralmarket.com/forever).
