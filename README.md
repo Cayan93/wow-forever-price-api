@@ -6,6 +6,7 @@ type), read from Blizzard about once an hour. No key, no account, CORS open for 
 - Documentation: https://umbralmarket.com/forever/developers
 - Plain-text reference (for you or your AI assistant): https://umbralmarket.com/forever/developers.txt
 - OpenAPI 3.1: https://umbralmarket.com/forever/openapi.json
+- MCP server for AI assistants: https://umbralmarket.com/forever/mcp (see below)
 
 ## Terms
 
@@ -101,6 +102,25 @@ local copper = t and t.alliance[12360]   -- Arcanite Bar; also t.horde, t.blackw
 ```
 
 Show "Data by Umbral Market" (or "estimates by Umbral Market") next to those numbers.
+
+## MCP server (for AI assistants)
+
+Connect Claude, ChatGPT, Cursor or any MCP client and the assistant looks the prices up itself, in a chat or while
+it writes code. Remote server over Streamable HTTP, no key, no sign-in, read-only:
+
+```
+https://umbralmarket.com/forever/mcp
+```
+
+```bash
+claude mcp add --transport http umbral-market https://umbralmarket.com/forever/mcp
+```
+
+Cursor (`mcp.json`): `{"mcpServers": {"umbral-market": {"url": "https://umbralmarket.com/forever/mcp"}}}`
+
+Tools: `search_items`, `get_item_prices` (every auction house), `get_price_history` (daily), `get_market_overview`
+(what sells and what makes gold in one house), `list_auction_houses`, `get_api_guide`. Every answer names its source
+and links the item's page. Listed in the official MCP registry as `com.umbralmarket/wow-forever-prices`.
 
 ## Discord bot
 
