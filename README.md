@@ -76,6 +76,12 @@ node examples/crafting_profit.mjs alchemy eu B alliance
 
 ### Google Sheets
 
+Fastest way: [make a copy of the ready-made template](https://docs.google.com/spreadsheets/d/1glN7E_B3KYH-fpbYdeC9C0WDo-kG6d78FLa36agQ01k/copy).
+Pick region, realm type and faction on the Start tab; it prices your own item list (quantities and a total) and
+has ready lists for herbs, ore and bars, cloth and leather, enchanting, potions and raid consumables.
+
+Or one formula:
+
 ```
 =IMPORTDATA("https://umbralmarket.com/forever/data/prices.csv?ids=12360,13468&region=eu", ",", "en_US")
 ```
